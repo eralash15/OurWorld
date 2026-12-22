@@ -2,11 +2,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import { Heart, Home, Settings, Smile } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { applyLook, loadLook } from "../lib/look";
-import { sb, KINDS } from "../lib/supabase";
+import Incoming from "./Incoming";
+import { sb } from "../lib/supabase";
 
 const siteUrl = () => location.origin + (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/";
 type Person = { id: string; name: string };
@@ -19,7 +20,6 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [world, setWorld] = useState<Omit<World, "reload"> | null>();
   const [error, setError] = useState("");
   const [recovery, setRecovery] = useState(false);
-  const [toast, setToast] = useState<{ id: number; text: string; icon: string } | null>(null);
   const path = usePathname().replace(/(.)\/$/, "$1");
   const uid = session?.user.id;
 
@@ -51,22 +51,9 @@ export default function Shell({ children }: { children: ReactNode }) {
     const ch = sb.channel("world")
       .on("postgres_changes", { event: "*", schema: "public", table: "couple_members" }, reload)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "couples" }, reload)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "love_signals" }, async ({ new: s }) => {
-        if (s.sender_id === uid) return;
-        const { data } = await sb.from("profiles").select("name").eq("id", s.sender_id).single();
-        const k = KINDS[s.kind];
-        // новое уведомление заменяет прежнее, они не копятся
-        setToast({ id: s.id, icon: k[2], text: `${data?.name} ${k[1]}${s.body ? `: ${s.body}` : ""}` });
-        navigator.vibrate?.(60);
-      }).subscribe();
+      .subscribe();
     return () => { sb.removeChannel(ch); };
   }, [uid, reload]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 6000);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   let body: ReactNode;
   if (error) body = <Center><p role="alert">{error}</p><button className="btn" onClick={reload}>Повторить</button></Center>;
@@ -76,6 +63,8 @@ export default function Shell({ children }: { children: ReactNode }) {
   else if (!world) body = <Pair reload={reload} />;
   else body = (
     <Ctx.Provider value={{ ...world, reload }}>
+      <Incoming />
+      <svg width="0" height="0" aria-hidden className="absolute"><clipPath id="s-clip" clipPathUnits="objectBoundingBox"><path d="M.5,.97 C.2,.78 .01,.56 .01,.32 C.01,.14 .14,.02 .29,.02 C.39,.02 .46,.08 .5,.16 C.54,.08 .61,.02 .71,.02 C.86,.02 .99,.14 .99,.32 C.99,.56 .8,.78 .5,.97 Z" /></clipPath></svg>
       <nav className="glass fixed z-20 inset-x-3 bottom-3 flex justify-around p-2 md:inset-y-4 md:left-4 md:right-auto md:w-48 md:flex-col md:justify-start md:gap-2">
         {([["/", "Дом", Home], ["/miss", "Скучаю", Heart], ["/mood", "Настроение", Smile], ["/settings", "Настройки", Settings]] as const).map(([href, label, Icon]) => (
           <Link key={href} href={href} className={`relative flex flex-1 md:flex-none flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-1 py-2 text-xs md:text-sm ${path === href ? "active" : "muted"}`}>
@@ -93,14 +82,6 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       {body}
-      <AnimatePresence>
-        {toast && (
-          <motion.button key={toast.id} onClick={() => setToast(null)} initial={{ y: -140, scale: 0.8 }} animate={{ y: 0, scale: 1 }} exit={{ y: -160, scale: 0.9 }} transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            className="solid fixed z-30 top-4 inset-x-4 mx-auto max-w-sm p-5 text-center">
-            <span className="block text-4xl">{toast.icon}</span>{toast.text}
-          </motion.button>
-        )}
-      </AnimatePresence>
     </MotionConfig>
   );
 }
