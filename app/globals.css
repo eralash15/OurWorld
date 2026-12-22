@@ -1,0 +1,18 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600&display=swap");
+@import "tailwindcss";
+:root { --bg:#17131a; --wine:#7a1f3d; --violet:#2b1b3d; --rose:#d993a8; --text:#f5eaee; --card:rgb(255 255 255/.06); --line:rgb(217 147 168/.2); color-scheme:dark; }
+:root[data-theme="light"] { --bg:#f7eef1; --violet:#e6dbef; --rose:#8d3552; --text:#2a1a23; --card:rgb(255 255 255/.6); color-scheme:light; }
+body { min-height:100dvh; color:var(--text); font-family:Manrope,system-ui,sans-serif; background:radial-gradient(90% 60% at 50% 0,var(--violet),transparent) fixed var(--bg); }
+@media (min-width:768px) { main { padding-left:14rem !important; max-width:56rem !important; } }
+.display { font-family:"Cormorant Garamond",Georgia,serif; font-weight:600; line-height:1.1; }
+.glass { background:var(--card); border:1px solid var(--line); border-radius:1.5rem; backdrop-filter:blur(18px); box-shadow:0 12px 40px rgb(0 0 0/.18); }
+.solid { background:var(--bg); border:1px solid var(--rose); border-radius:1.5rem; box-shadow:0 0 50px var(--wine); }
+.btn { background:var(--wine); color:#fff; border-radius:999px; padding:.8rem 1.3rem; transition:transform .15s; }
+.btn:active { transform:scale(.96); } .btn:disabled { opacity:.5; }
+.field { width:100%; background:var(--card); border:1px solid var(--line); border-radius:1rem; padding:.75rem 1rem; }
+.field option { background:var(--bg); }
+.muted { opacity:.7; } .active { color:var(--rose); background:var(--card); }
+.avatar { width:4rem; height:4rem; border-radius:999px; display:grid; place-items:center; border:2px solid var(--rose); background:var(--wine); color:#fff; font-size:1.8rem; }
+.beat { color:var(--rose); animation:beat 1.4s ease-in-out infinite; }
+@keyframes beat { 15%,45% { transform:scale(1.3) } 30%,60% { transform:scale(1) } }
+@media (prefers-reduced-motion:reduce) { .beat { animation:none; } }
