@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Heart } from "lucide-react";
+import { animate, useReducedMotion } from "framer-motion";
 import { useWorld } from "../components/Shell";
 import { sb, KINDS, today } from "../lib/supabase";
 
@@ -56,7 +57,7 @@ export default function HomePage() {
       <section className="glass p-8">
         {s ? <>
           <p>Мы вместе уже</p>
-          <p className="display text-8xl" style={{ color: "var(--rose)" }}>{s.days}</p>
+          <p className="display text-8xl" style={{ color: "var(--rose)" }}><Count to={s.days} /></p>
           <p>дней</p>
           <p className="muted mt-3">Полных месяцев: {s.months}, полных лет: {s.years}</p>
           <p className="muted">Годовщина {s.next.toLocaleDateString("ru-RU", { timeZone: "UTC" })}, осталось дней: {s.left}</p>
@@ -81,3 +82,13 @@ export default function HomePage() {
   );
 }
 const Face = ({ name }: { name: string }) => <div><div className="avatar display mx-auto">{name[0]}</div><p>{name}</p></div>;
+
+function Count({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const a = animate(0, to, { duration: reduce ? 0 : 1.4, ease: "easeOut", onUpdate: (v) => setN(Math.round(v)) });
+    return () => a.stop();
+  }, [to, reduce]);
+  return <>{n}</>;
+}

@@ -77,12 +77,15 @@ export default function Shell({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ ...world, reload }}>
       <nav className="glass fixed z-20 inset-x-3 bottom-3 flex justify-around p-2 md:inset-y-4 md:left-4 md:right-auto md:w-48 md:flex-col md:justify-start md:gap-2">
         {([["/", "Дом", Home], ["/miss", "Скучаю", Heart], ["/settings", "Настройки", Settings]] as const).map(([href, label, Icon]) => (
-          <Link key={href} href={href} className={`flex flex-col md:flex-row items-center gap-1 md:gap-3 px-4 py-2 rounded-2xl text-sm ${path === href ? "active" : "muted"}`}>
-            <Icon size={20} />{label}
+          <Link key={href} href={href} className={`relative flex flex-1 md:flex-none flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-4 py-2 text-xs md:text-sm ${path === href ? "active" : "muted"}`}>
+            {path === href && <motion.span layoutId="pill" className="pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
+            <Icon size={20} className="relative" /><span className="relative">{label}</span>
           </Link>
         ))}
       </nav>
-      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 md:pb-10 md:pl-8">{children}</main>
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 md:pb-10 md:pl-8">
+        <motion.div key={path} initial={{ y: 16, scale: 0.98 }} animate={{ y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 24 }}>{children}</motion.div>
+      </main>
     </Ctx.Provider>
   );
 
@@ -91,7 +94,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       {body}
       <AnimatePresence>
         {toast && (
-          <motion.button key={toast.id} onClick={() => setToast(null)} initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+          <motion.button key={toast.id} onClick={() => setToast(null)} initial={{ y: -140, scale: 0.8 }} animate={{ y: 0, scale: 1 }} exit={{ y: -160, scale: 0.9 }} transition={{ type: "spring", stiffness: 300, damping: 24 }}
             className="solid fixed z-30 top-4 inset-x-4 mx-auto max-w-sm p-5 text-center">
             <span className="block text-4xl">{toast.icon}</span>{toast.text}
           </motion.button>
