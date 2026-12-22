@@ -77,3 +77,24 @@ div.bubble.self-start, div.bubble.self-end { max-width:85%; }
   background:radial-gradient(circle at 32% 22%,rgb(255 255 255/.55),transparent 42%),var(--wine); box-shadow:inset 0 -18px 36px -18px rgb(255 255 255/.6), 0 0 60px -8px var(--wine); }
 .ring { position:absolute; inset:0; border-radius:50%; border:1.5px solid var(--rose); animation:ring 2.4s ease-out infinite; pointer-events:none; }
 @keyframes ring { from { opacity:.7; } to { transform:scale(1.35); opacity:0; } }
+
+/* единое стекло с настройками */
+:root { --blur:22px; --tint:rgb(255 255 255/var(--alpha,.07)); }
+:root[data-theme="light"] { --tint:rgb(255 255 255/calc(var(--alpha,.07) + .38)); }
+:root[data-theme="light"] body::before, :root[data-theme="light"] body::after { opacity:.4; }
+:root[data-still="1"] body::before, :root[data-still="1"] body::after { animation:none; }
+.glass, .solid, .field, .tile, .bubble, .row, .hero, .seg { -webkit-backdrop-filter:blur(var(--blur)) saturate(180%); backdrop-filter:blur(var(--blur)) saturate(180%); }
+.row, .hero, .seg { background:linear-gradient(145deg,rgb(255 255 255/.1),transparent 45%),var(--tint); box-shadow:inset 0 1px 1px var(--edge), inset 0 0 0 1px rgb(255 255 255/.08), 0 10px 28px -14px var(--shade); }
+.hero { position:relative; overflow:hidden; width:100%; display:flex; flex-direction:column; align-items:center; gap:.5rem; padding:1.5rem; border-radius:var(--r); color:var(--text); }
+.hero i { color:var(--rose); font-size:1.5rem; }
+.row { display:flex; width:100%; align-items:center; gap:1rem; padding:.75rem 1rem .75rem .75rem; border-radius:999px; font-weight:700; }
+.orb { width:3rem; height:3rem; flex:none; display:grid; place-items:center; border-radius:50%; font-size:1.5rem; background:color-mix(in srgb,var(--wine) 45%,transparent); box-shadow:inset 0 1px 2px var(--edge); }
+.send { color:var(--rose); }
+.lab { display:flex; flex-direction:column; gap:.5rem; font-weight:700; min-width:0; }
+.lab .field { margin:0; }
+input[type="date"].field { width:100%; inline-size:100%; max-width:100%; height:3.25rem; line-height:3.25rem; }
+input[type="range"] { width:100%; height:2rem; accent-color:var(--rose); }
+.segs { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+.seg { display:flex; align-items:center; justify-content:center; gap:.5rem; min-height:3rem; border-radius:999px; font-weight:700; }
+.seg.on { box-shadow:inset 0 0 0 2px var(--rose); }
+.seg i { width:1.25rem; height:1.25rem; border-radius:50%; }

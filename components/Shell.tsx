@@ -3,8 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type FormE
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Heart, Home, Settings } from "lucide-react";
+import { Heart, Home, Settings, Smile } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
+import { applyLook, loadLook } from "../lib/look";
 import { sb, KINDS } from "../lib/supabase";
 
 const siteUrl = () => location.origin + (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/";
@@ -23,7 +24,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const uid = session?.user.id;
 
   useEffect(() => {
-    try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark"; } catch {}
+    applyLook(loadLook());
     sb.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = sb.auth.onAuthStateChange((e, s) => { setSession(s); if (e === "PASSWORD_RECOVERY") setRecovery(true); });
     return () => data.subscription.unsubscribe();
@@ -76,8 +77,8 @@ export default function Shell({ children }: { children: ReactNode }) {
   else body = (
     <Ctx.Provider value={{ ...world, reload }}>
       <nav className="glass fixed z-20 inset-x-3 bottom-3 flex justify-around p-2 md:inset-y-4 md:left-4 md:right-auto md:w-48 md:flex-col md:justify-start md:gap-2">
-        {([["/", "Дом", Home], ["/miss", "Скучаю", Heart], ["/settings", "Настройки", Settings]] as const).map(([href, label, Icon]) => (
-          <Link key={href} href={href} className={`relative flex flex-1 md:flex-none flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-4 py-2 text-xs md:text-sm ${path === href ? "active" : "muted"}`}>
+        {([["/", "Дом", Home], ["/miss", "Скучаю", Heart], ["/mood", "Настроение", Smile], ["/settings", "Настройки", Settings]] as const).map(([href, label, Icon]) => (
+          <Link key={href} href={href} className={`relative flex flex-1 md:flex-none flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-1 py-2 text-xs md:text-sm ${path === href ? "active" : "muted"}`}>
             {path === href && <motion.span layoutId="pill" className="pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
             <Icon size={20} className="relative" /><span className="relative">{label}</span>
           </Link>

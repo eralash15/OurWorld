@@ -1,13 +1,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { split } from "../lib/mood";
 import { Heart } from "lucide-react";
-import { animate, motion, useReducedMotion } from "framer-motion";
+import { animate, useReducedMotion } from "framer-motion";
 import { useWorld } from "../components/Shell";
 import { sb, KINDS, today } from "../lib/supabase";
-
-const MOODS = ["Счастливое 😊", "Романтичное 🥰", "Спокойное 😌", "Усталое 😴", "Грустное 😔", "Хочу внимания 🥺", "Скучаю 💗", "Хочу поговорить 💬"];
-
-const split = (m: string) => [m.slice(0, m.lastIndexOf(" ")), m.slice(m.lastIndexOf(" ") + 1)];
 
 function stats(start: string) {
   const [y, m, d] = start.split("-").map(Number);
@@ -43,11 +41,6 @@ export default function HomePage() {
     return () => { sb.removeChannel(ch); };
   }, [load]);
 
-  async function save(mood: string, note: string) {
-    const { error } = await sb.from("mood_entries").upsert({ day: today(), mood, note }, { onConflict: "user_id,day" });
-    if (error) setError(error.message); else load();
-  }
-  const mine = moods.find((x) => x.user_id === me.id);
   const s = couple.start_date ? stats(couple.start_date) : null;
 
   return (
@@ -66,43 +59,18 @@ export default function HomePage() {
           <p className="display text-xl mt-4">И каждый день — наша маленькая история ♡</p>
         </> : <p>Укажите дату начала отношений в настройках, и здесь появится ваш счётчик.</p>}
       </section>
-      <section className="glass space-y-4">
-        <h2 className="display text-2xl">Как мы сегодня</h2>
-        <div className="grid grid-cols-2">
-          {[me, partner].map((p) => {
-            if (!p) return null;
-            const e = moods.find((x) => x.user_id === p.id);
-            const [word, icon] = split(e?.mood || "Ещё не выбрано 🫥");
-            return (
-              <div key={p.id} className="bubble text-center">
-                <motion.div key={icon} className="text-5xl" initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", bounce: 0.6 }}>{icon}</motion.div>
-                <p><b>{p.name}</b></p><p className="text-sm">{word}</p>
-                {e?.note && <p className="text-xs muted break-words">«{e.note}»</p>}
-              </div>
-            );
-          })}
-        </div>
-        <div className="grid grid-cols-4 tiles">
-          {MOODS.map((m) => {
-            const [word, icon] = split(m);
-            return (
-              <motion.button key={m} type="button" whileTap={{ scale: 0.82 }} aria-pressed={mine?.mood === m} className="tile" onClick={() => { navigator.vibrate?.(20); save(m, mine?.note || ""); }}>
-                {mine?.mood === m && <motion.span layoutId="mood" className="pill" />}
-                <motion.span className="text-3xl relative" animate={mine?.mood === m ? { scale: [1, 1.5, 1.15], rotate: [0, -15, 12, 0] } : { scale: 1 }}>{icon}</motion.span>
-                <span className="relative">{word}</span>
-              </motion.button>
-            );
-          })}
-        </div>
-        {mine && (
-          <form key={mine.note} className="flex" onSubmit={(e) => { e.preventDefault(); save(mine.mood, String(new FormData(e.currentTarget).get("note"))); }}>
-            <input name="note" className="field min-w-0" maxLength={200} placeholder="Пара слов о дне" defaultValue={mine.note || ""} />
-            <button className="btn" aria-label="Сохранить заметку">✓</button>
-          </form>
-        )}
-        <p className="muted text-sm">{last ? `Последний сигнал: ${KINDS[last.kind][2]} ${last.body || KINDS[last.kind][0]}` : "Сигналов ещё не было"}</p>
-        <p role="alert">{error}</p>
-      </section>
+      <Link href="/mood" className="block">
+        <section className="glass space-y-4">
+          <h2 className="display text-2xl">Сегодня у нас</h2>
+          <div className="grid grid-cols-2">
+            {[me, partner].map((p) => p && (
+              <div key={p.id}><p className="text-4xl">{split(moods.find((x) => x.user_id === p.id)?.mood)[1]}</p><p>{p.name}</p></div>
+            ))}
+          </div>
+          <p className="muted text-sm">{last ? `Последний сигнал: ${KINDS[last.kind][2]} ${last.body || KINDS[last.kind][0]}` : "Сигналов ещё не было"}</p>
+          <p role="alert">{error}</p>
+        </section>
+      </Link>
     </div>
   );
 }
