@@ -1,10 +1,8 @@
-html:root:has(.m-page) { --bg:#0c0c0f; --text:#fff; color-scheme:dark; }
-:root:has(.m-page) body::before, :root:has(.m-page) body::after { display:none; }
 .m-page { display:flex; flex-direction:column; gap:1.5rem; max-width:32rem; margin:0 auto; text-align:center; }
 .m-page h1 { font-size:2rem; font-weight:800; margin:.25rem 0; }
 .m-brand { font-size:.7rem; letter-spacing:.3em; opacity:.55; }
-.m-dim { font-size:.85rem; font-weight:500; color:rgb(255 255 255/.6); }
-.m-glass, .m-orb, .m-send { color:#fff; background:linear-gradient(160deg,rgb(255 255 255/.1),rgb(255 255 255/.05) 45%),rgb(28 28 34/.55); border:1px solid rgb(255 255 255/.15); -webkit-backdrop-filter:blur(var(--blur,22px)) saturate(160%); backdrop-filter:blur(var(--blur,22px)) saturate(160%); box-shadow:inset 0 1px 1px rgb(255 255 255/.3), 0 18px 40px -18px #000; }
+.m-dim { font-size:.85rem; font-weight:500; color:color-mix(in srgb,var(--text) 65%,transparent); }
+.m-glass, .m-orb, .m-send { color:var(--text); background:linear-gradient(145deg,rgb(255 255 255/.1),transparent 45%),var(--tint); border:1px solid rgb(255 255 255/.15); -webkit-backdrop-filter:blur(var(--blur,22px)) saturate(160%); backdrop-filter:blur(var(--blur,22px)) saturate(160%); box-shadow:inset 0 1px 1px rgb(255 255 255/.3), 0 18px 40px -18px #000; }
 .m-center { position:relative; align-self:center; margin:1rem 0; }
 .m-orb { position:relative; overflow:hidden; display:grid; place-items:center; width:12.5rem; height:12.5rem; border-radius:50%; font-size:1.6rem; font-weight:700;
   background:radial-gradient(120% 70% at 50% -10%,rgb(255 255 255/.32),transparent 55%),radial-gradient(circle at 50% 60%,rgb(255 255 255/.03),rgb(220 230 245/.12));
@@ -12,12 +10,12 @@ html:root:has(.m-page) { --bg:#0c0c0f; --text:#fff; color-scheme:dark; }
 .m-orb::after { content:""; position:absolute; inset:0; border-radius:50%; background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.09) 50%,transparent 65%); animation:m-sheen 7s ease-in-out infinite alternate; pointer-events:none; }
 .m-orb i { position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.45) 50%,transparent 60%); pointer-events:none; }
 @keyframes m-sheen { from { transform:translateX(-25%); } to { transform:translateX(25%); } }
-.m-wave { position:absolute; inset:0; border-radius:50%; border:1px solid rgb(235 240 255/.8); pointer-events:none; }
+.m-wave { position:absolute; inset:0; border-radius:50%; border:1px solid var(--rose); pointer-events:none; }
 .m-status { min-height:1.5rem; font-size:.9rem; }
 .m-box { display:flex; flex-direction:column; gap:.75rem; padding:1.25rem; border-radius:1.75rem; text-align:left; }
-.m-box textarea { width:100%; resize:none; overflow:hidden; padding:.9rem 1rem; font-size:1rem; color:#fff; background:rgb(255 255 255/.06); border:1px solid rgb(255 255 255/.14); border-radius:1.25rem; outline:none; transition:border-color .3s; }
-.m-box textarea:focus { border-color:rgb(235 240 255/.55); }
-.m-box textarea::placeholder { color:rgb(255 255 255/.4); }
+.m-box textarea { width:100%; resize:none; overflow:hidden; padding:.9rem 1rem; font-size:1rem; color:var(--text); background:var(--tint); border:1px solid rgb(255 255 255/.14); border-radius:1.25rem; outline:none; transition:border-color .3s; }
+.m-box textarea:focus { border-color:var(--rose); }
+.m-box textarea::placeholder { color:color-mix(in srgb,var(--text) 45%,transparent); }
 .m-count { align-self:flex-end; margin-top:-.5rem; }
 .m-send { min-height:3.25rem; border-radius:999px; font-weight:700; background:rgb(255 255 255/.14); transition:scale .3s, opacity .3s; }
 .m-send:active { scale:.97; } .m-send:disabled { opacity:.35; }
@@ -30,3 +28,8 @@ html:root:has(.m-page) { --bg:#0c0c0f; --text:#fff; color-scheme:dark; }
 .m-shade { position:fixed; inset:0; z-index:50; display:flex; align-items:flex-end; justify-content:center; background:rgb(0 0 0/.55); }
 .m-sheet { width:100%; max-width:34rem; max-height:80dvh; overflow-y:auto; padding:1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border-radius:2rem 2rem 0 0; text-align:left; }
 .m-item { padding:.75rem 0; border-top:1px solid rgb(255 255 255/.1); }
+
+/* общие цвета с остальными разделами: палитра из настроек */
+.m-orb { color:#fff; background:radial-gradient(120% 70% at 50% -10%,rgb(255 255 255/.4),transparent 55%),radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--wine) 85%,transparent),color-mix(in srgb,var(--violet) 70%,transparent)); box-shadow:inset 0 2px 2px rgb(255 255 255/.5), inset 0 -22px 40px -24px var(--rose), 0 0 56px -10px var(--wine), 0 26px 50px -20px var(--shade); }
+.m-send { color:#fff; background:linear-gradient(180deg,rgb(255 255 255/.2),transparent 55%),var(--wine); }
+.m-toast, .m-sheet { background-color:color-mix(in srgb,var(--bg) 82%,transparent); }
