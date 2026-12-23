@@ -110,3 +110,54 @@ details.x-form { display:block; }
   .x-tile__title { font-size:1rem; }
   .x-tile__next { width:2.35rem; height:2.35rem; }
 }
+
+
+/* Fix: compact titles on the More screen */
+.x-more-tile .x-tile__title {
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.x-more-tile {
+  min-height: 6.5rem;
+  gap: .85rem;
+  padding: .85rem 1rem;
+}
+.x-more-tile .x-tile__icon {
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 1.2rem;
+}
+.x-more-tile .x-tile__symbol {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.x-more-tile .x-tile__divider {
+  min-height: 3.2rem;
+}
+.x-more-tile .x-tile__next {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+.x-more-tile .x-tile__chevron {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+@media (max-width: 380px) {
+  .x-more-tile {
+    min-height: 6rem;
+    gap: .65rem;
+    padding: .75rem .85rem;
+  }
+  .x-more-tile .x-tile__title {
+    font-size: .92rem;
+  }
+  .x-more-tile .x-tile__icon {
+    width: 3.45rem;
+    height: 3.45rem;
+  }
+}
