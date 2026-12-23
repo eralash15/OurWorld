@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import Shell from "@/components/Shell";
+import Shell from "../components/Shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
