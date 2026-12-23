@@ -1,87 +1,91 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { split } from "../lib/mood";
-import { Heart } from "lucide-react";
-import { animate, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { Clock, HeartPulse, Moon, Settings, Sunrise } from "lucide-react";
 import { useWorld } from "../components/Shell";
-import { sb, today } from "../lib/supabase";
+import { sb } from "../lib/supabase";
+import { plural, ru, until, useExtras, utc } from "../lib/dates";
+import "../components/home.css";
 
-function stats(start: string) {
-  const [y, m, d] = start.split("-").map(Number);
-  const [Y, M, D] = today().split("-").map(Number);
-  const now = Date.UTC(Y, M - 1, D);
-  const days = Math.round((now - Date.UTC(y, m - 1, d)) / 864e5);
-  const months = Math.max(0, (Y - y) * 12 + M - m - (D < d ? 1 : 0));
-  let n = Math.max(1, Y - y);
-  if (Date.UTC(y + n, m - 1, d) < now) n++;
-  const next = new Date(Date.UTC(y + n, m - 1, d));
-  return { days, months, years: Math.floor(months / 12), next, left: Math.round((+next - now) / 864e5) };
-}
+const PHRASES = ["Из всех случайностей эта была самой приятной", "Рядом с тобой время идёт иначе", "Наша история всё ещё пишется", "Маленькие дни складываются в большое"];
+const up = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 } };
 
 export default function HomePage() {
-  const { me, partner, couple } = useWorld();
-  const [moods, setMoods] = useState<any[]>([]);
-  const [last, setLast] = useState<any>(null);
+  const { couple } = useWorld();
+  const { start_date, timezone = "Europe/Moscow", heart_rate = 70 } = couple as any;
+  const { events, phrases } = useExtras("home-extras");
+  const [time, setTime] = useState<{ skew: number; start: number } | null>(null);
+  const [now, setNow] = useState(Date.now());
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    const [a, b] = await Promise.all([
-      sb.from("mood_entries").select().eq("day", today()),
-      sb.from("miss_you_messages").select().order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    ]);
-    setError(a.error?.message || b.error?.message || "");
-    setMoods(a.data || []); setLast(b.data);
-  }, []);
   useEffect(() => {
-    load();
-    const ch = sb.channel("home")
-      .on("postgres_changes", { event: "*", schema: "public", table: "mood_entries" }, load)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "miss_you_messages" }, load).subscribe();
-    return () => { sb.removeChannel(ch); };
-  }, [load]);
+    const sync = async () => {
+      const { data, error } = await sb.rpc("home_time");
+      setError(error?.message || "");
+      if (data) { setTime({ skew: Date.parse(data.now) - Date.now(), start: Date.parse(data.start) }); setNow(Date.now()); }
+    };
+    sync();
+    const t = setInterval(() => setNow(Date.now()), 15000); // часы идут локально, без запросов к базе
+    window.addEventListener("focus", sync);
+    return () => { clearInterval(t); window.removeEventListener("focus", sync); };
+  }, [start_date, timezone]);
 
-  const s = couple.start_date ? stats(couple.start_date) : null;
+  const server = now + (time?.skew || 0);
+  const today = new Date(server).toLocaleDateString("sv-SE", { timeZone: timezone });
+  const days = start_date ? Math.max(0, Math.round((utc(today) - utc(start_date)) / 864e5)) : 0;
+  const hours = time ? Math.max(0, Math.floor((server - time.start) / 36e5)) : 0;
+  const all = [...PHRASES, ...phrases.map((p) => p.text)];
+  const next = start_date && [
+    { label: "До нашей годовщины", name: "наша годовщина", left: until(start_date, today) || (days ? 0 : 365) },
+    ...events.map((e) => ({ label: `До даты «${e.title}»`, name: e.title, left: until(e.day, today) })),
+  ].sort((a, b) => a.left - b.left)[0];
+  const stats = [
+    [HeartPulse, "Ударов сердца", days * 1440 * heart_rate, "примерно, расчёт"],
+    [Sunrise, "Утр встретили", days, "утр нашей истории"],
+    [Moon, "Ночей нашей истории", days, plural(days, "ночь", "ночи", "ночей")],
+    [Clock, "Часов нашей истории", hours, plural(hours, "час", "часа", "часов")],
+  ] as const;
 
   return (
-    <div className="space-y-5 text-center">
-      <h1 className="display text-3xl">Our Little World</h1>
-      <div className="flex items-center justify-center gap-6">
-        <Face name={me.name} /><Heart className="beat" fill="currentColor" /><Face name={partner?.name || "…"} />
-      </div>
-      <section className="glass p-8">
-        {s ? <>
-          <p>Мы вместе уже</p>
-          <p className="display text-8xl" style={{ color: "var(--rose)" }}><Count to={s.days} /></p>
-          <p>дней</p>
-          <p className="muted mt-3">Полных месяцев: {s.months}, полных лет: {s.years}</p>
-          <p className="muted">Годовщина {s.next.toLocaleDateString("ru-RU", { timeZone: "UTC" })}, осталось дней: {s.left}</p>
-          <p className="display text-xl mt-4">И каждый день — наша маленькая история ♡</p>
-        </> : <p>Укажите дату начала отношений в настройках, и здесь появится ваш счётчик.</p>}
-      </section>
-      <Link href="/mood" className="block">
-        <section className="glass space-y-4">
-          <h2 className="display text-2xl">Сегодня у нас</h2>
-          <div className="grid grid-cols-2">
-            {[me, partner].map((p) => p && (
-              <div key={p.id}><p className="text-4xl">{split(moods.find((x) => x.user_id === p.id)?.mood)[1]}</p><p>{p.name}</p></div>
+    <div className="home">
+      <header><span>OUR LITTLE WORLD</span><Link href="/settings" className="h-gear" aria-label="Настройки"><Settings size={20} /></Link></header>
+      {error && <p role="alert" className="h-card">Не удалось получить время: {error}</p>}
+      {!start_date ? <p className="h-card">Укажите дату начала отношений в <Link href="/settings" className="underline">настройках</Link>.</p> : <>
+        <motion.section {...up} className="h-hero">
+          <p className="h-cap">Наша история началась</p>
+          <p>{ru(start_date)}</p>
+          <div className="h-num display" style={{ fontSize: `min(${Math.floor(120 / Math.max(3, String(days).length))}vw, ${Math.floor(30 / Math.max(3, String(days).length))}rem)` }} aria-label={String(days)}>
+            {String(days).split("").map((c, i, a) => (
+              <span key={a.length - i} aria-hidden>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.b key={c} initial={{ y: "70%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-70%", opacity: 0 }}>{c}</motion.b>
+                </AnimatePresence>
+              </span>
             ))}
           </div>
-          <p className="muted text-sm">{last ? `Последнее: ${last.content || "Скучаю"}` : "Здесь пока тихо…"}</p>
-          <p role="alert">{error}</p>
-        </section>
-      </Link>
+          <p className="h-cap">{plural(days, "день", "дня", "дней")} вместе</p>
+          <p className="h-dim">И каждый день немного особенный</p>
+        </motion.section>
+        <h2 className="h-cap">Пока шло время</h2>
+        <div className="h-grid">
+          {stats.map(([Icon, title, value, note], i) => (
+            <motion.div key={title} {...up} transition={{ delay: 0.15 + i * 0.08 }} className="h-card">
+              <Icon size={22} strokeWidth={1.6} /><p className="h-dim">{title}</p><strong>{value.toLocaleString("ru-RU")}</strong><p className="h-dim">{note}</p>
+            </motion.div>
+          ))}
+        </div>
+        <p className="h-dim">Удары сердца посчитаны при {heart_rate} ударах в минуту. Это не измерение.</p>
+        <p className="h-phrase">{all[Math.floor(utc(today) / 864e5) % all.length]}</p>
+        {next && (
+          <motion.div {...up} transition={{ delay: 0.5 }} className="h-card">
+            <p className="h-cap">Следующая глава</p>
+            {next.left > 1 && <p>{next.label}</p>}
+            <strong>{next.left === 0 ? `Сегодня ${next.name}` : next.left === 1 ? "Уже завтра" : `${next.left} ${plural(next.left, "день", "дня", "дней")}`}</strong>
+            {next.left === 1 && <p className="h-dim">{next.name}</p>}
+          </motion.div>
+        )}
+      </>}
     </div>
   );
-}
-const Face = ({ name }: { name: string }) => <div><div className="avatar display mx-auto">{name[0]}</div><p>{name}</p></div>;
-
-function Count({ to }: { to: number }) {
-  const [n, setN] = useState(0);
-  const reduce = useReducedMotion();
-  useEffect(() => {
-    const a = animate(0, to, { duration: reduce ? 0 : 1.4, ease: "easeOut", onUpdate: (v) => setN(Math.round(v)) });
-    return () => a.stop();
-  }, [to, reduce]);
-  return <>{n}</>;
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useWorld } from "../../components/Shell";
 import { sb, today } from "../../lib/supabase";
+import HomeSettings from "../../components/HomeSettings";
 import { Look, PALETTES, applyLook, loadLook } from "../../lib/look";
 
 export default function SettingsPage() {
@@ -27,6 +28,7 @@ export default function SettingsPage() {
         <button className="btn">Сохранить</button>
         {msg && <p role="status" className="text-center">{msg}</p>}
       </form>
+      <HomeSettings />
       {look && (
         <section className="glass space-y-4">
           <h2 className="display text-xl">Liquid Glass</h2>

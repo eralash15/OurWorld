@@ -1,0 +1,15 @@
+.home { display:flex; flex-direction:column; gap:1rem; max-width:42rem; margin:0 auto; text-align:center; }
+.home header { display:flex; align-items:center; justify-content:space-between; font-size:.75rem; font-weight:800; letter-spacing:.25em; }
+.h-gear, .h-card { background:linear-gradient(145deg,rgb(255 255 255/.1),transparent 45%),var(--tint); -webkit-backdrop-filter:blur(var(--blur,22px)) saturate(180%); backdrop-filter:blur(var(--blur,22px)) saturate(180%); box-shadow:inset 0 1px 1px var(--edge), inset 0 0 0 1px rgb(255 255 255/.09), 0 16px 40px -18px var(--shade); }
+.h-gear { display:grid; place-items:center; width:2.75rem; height:2.75rem; border-radius:50%; }
+.h-hero { padding:1.5rem 0; }
+.h-cap { font-size:.72rem; font-weight:800; letter-spacing:.22em; text-transform:uppercase; }
+.h-dim { font-size:.8rem; opacity:.65; }
+.h-num { display:flex; justify-content:center; line-height:1; text-shadow:0 0 40px color-mix(in srgb,var(--rose) 45%,transparent); margin:.5rem 0; }
+.h-num span { position:relative; display:inline-block; } .h-num b { display:inline-block; }
+.h-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.h-card { min-width:0; padding:1.25rem .75rem; border-radius:1.75rem; display:flex; flex-direction:column; align-items:center; gap:.25rem; transition:scale .3s; }
+.h-card svg { color:var(--rose); }
+.h-card strong { font-size:clamp(1.25rem,6vw,1.75rem); font-weight:800; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.h-phrase { font-style:italic; opacity:.8; padding:.5rem 1rem; }
+@media (hover:hover) { .h-grid .h-card:hover { scale:1.02; } }
