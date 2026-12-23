@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { History, X } from "lucide-react";
+import { ArrowLeft, History, X } from "lucide-react";
 import { useWorld } from "../../components/Shell";
 import { sb, today } from "../../lib/supabase";
 import { LEVELS, MOODS, color, split } from "../../lib/mood";
@@ -53,6 +53,12 @@ export default function MoodPage() {
     try { d = JSON.parse(localStorage.getItem(draft) || "null"); } catch {}
     setPick(m); setLevel(mine?.intensity || 3); setNote(d?.note ?? noteOf(me.id)?.note ?? ""); setShared(d?.shared ?? noteOf(me.id)?.shared ?? false);
     navigator.vibrate?.(15);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function back() {
+    setPick(null);
+    // после перехода показываем сетку эмоций
+    setTimeout(() => document.querySelector(".picks")?.scrollIntoView({ behavior: "smooth", block: "center" }), 450);
   }
   function keep(n: string, s: boolean) {
     setNote(n); setShared(s);
@@ -111,7 +117,7 @@ export default function MoodPage() {
           {shown.map((r) => { const p = r.user_id === me.id ? me : partner, [w, i] = split(r.mood), n = noteOf(r.user_id, r.day); return (
             <div key={r.id} className="line" style={tint(r.mood)}><b>{i} {w}</b><p className="sub">{p?.name}, {date(r.day)}, {LEVELS[r.intensity - 1].toLowerCase()}</p>{n?.note && <p className="break-words">{n.note}</p>}</div>); })}
         </> : pick ? <>
-          <div className="calm" style={tint(pick)}><div className="text-6xl">{split(pick)[1]}</div><b>{split(pick)[0]}</b><button className="chip" onClick={() => setPick(null)}>Выбрать другое</button></div>
+          <div className="calm picked" style={tint(pick)}><motion.button type="button" whileTap={{ scale: 0.9 }} className="round back" aria-label="Назад к выбору настроения" onClick={back}><ArrowLeft size={18} /></motion.button><div className="text-6xl">{split(pick)[1]}</div><b>{split(pick)[0]}</b></div>
           <label className="block" style={tint(pick)}>Насколько сильно ты это чувствуешь?<input type="range" min={1} max={5} value={level} onChange={(e) => setLevel(+e.target.value)} className="slider" aria-valuetext={LEVELS[level - 1]} /><span className="sub">{level}: {LEVELS[level - 1]}</span></label>
           <label className="block">Хочешь что-нибудь рассказать?<textarea className="area" rows={4} maxLength={500} value={note} onChange={(e) => keep(e.target.value, shared)} placeholder="Можешь написать, что у тебя на душе…" /></label>
           <div className="flex justify-between sub"><span>{note.length}/500</span>{note && <button onClick={() => keep("", shared)}>Очистить заметку</button>}</div>
