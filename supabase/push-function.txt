@@ -1,0 +1,19 @@
+import webpush from "npm:web-push@3.6.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
+const env = (k: string) => Deno.env.get(k)!;
+
+Deno.serve(async (req) => {
+  if (req.headers.get("x-secret") !== env("PUSH_SECRET")) return new Response("no", { status: 401 });
+  webpush.setVapidDetails("https://github.com", env("VAPID_PUBLIC"), env("VAPID_PRIVATE"));
+  const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+  const { data } = await db.from("notifications").update({ pushed_at: new Date().toISOString() })
+    .is("pushed_at", null).is("read_at", null).lte("visible_at", new Date().toISOString()).select();
+  for (const n of data ?? []) {
+    const { data: subs } = await db.from("push_subs").select().eq("user_id", n.user_id);
+    for (const s of subs ?? []) {
+      try { await webpush.sendNotification(s.sub, JSON.stringify({ text: n.text, url: n.url })); }
+      catch (e) { if ([404, 410].includes((e as { statusCode: number }).statusCode)) await db.from("push_subs").delete().eq("endpoint", s.endpoint); }
+    }
+  }
+  return new Response("ok");
+});

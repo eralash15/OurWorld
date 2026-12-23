@@ -6,13 +6,19 @@ import { Clock, HeartPulse, Moon, Settings, Sunrise } from "lucide-react";
 import { useWorld } from "../components/Shell";
 import { sb } from "../lib/supabase";
 import { plural, ru, until, useExtras, utc } from "../lib/dates";
+import Bell from "../components/Bell";
+import { at, useLetters } from "../lib/letters";
 import "../components/home.css";
 
 const PHRASES = ["Из всех случайностей эта была самой приятной", "Рядом с тобой время идёт иначе", "Наша история всё ещё пишется", "Маленькие дни складываются в большое"];
 const up = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 } };
 
 export default function HomePage() {
-  const { couple } = useWorld();
+  const { couple, me } = useWorld();
+  const { list: letters } = useLetters("home-letters");
+  const mail = (letters || []).filter((l) => l.sender_id !== me.id && !l.opened_at);
+  const ready = mail.filter((l) => Date.parse(l.open_at) <= Date.now());
+  const sealed = mail.filter((l) => Date.parse(l.open_at) > Date.now()).sort((a, b) => Date.parse(a.open_at) - Date.parse(b.open_at))[0];
   const { start_date, timezone = "Europe/Moscow", heart_rate = 70 } = couple as any;
   const { events, phrases } = useExtras("home-extras");
   const [time, setTime] = useState<{ skew: number; start: number } | null>(null);
@@ -49,7 +55,7 @@ export default function HomePage() {
 
   return (
     <div className="home">
-      <header><span>OUR LITTLE WORLD</span><Link href="/settings" className="h-gear" aria-label="Настройки"><Settings size={20} /></Link></header>
+      <header><span>OUR LITTLE WORLD</span><div className="flex gap-2"><Bell /><Link href="/settings" className="h-gear" aria-label="Настройки"><Settings size={20} /></Link></div></header>
       {error && <p role="alert" className="h-card">Не удалось получить время: {error}</p>}
       {!start_date ? <p className="h-card">Укажите дату начала отношений в <Link href="/settings" className="underline">настройках</Link>.</p> : <>
         <motion.section {...up} className="h-hero">
@@ -67,6 +73,11 @@ export default function HomePage() {
           <p className="h-cap">{plural(days, "день", "дня", "дней")} вместе</p>
           <p className="h-dim">И каждый день немного особенный</p>
         </motion.section>
+        <Link href="/letters" className="h-card">
+          <span className="h-cap">Письма</span>
+          <strong>{ready.length ? "Тебя ждёт письмо" : sealed ? "Запечатанное письмо" : "Написать письмо"}</strong>
+          {sealed && !ready.length && <span className="h-dim">откроется {at(sealed.open_at)}</span>}
+        </Link>
         <h2 className="h-cap">Пока шло время</h2>
         <div className="h-grid">
           {stats.map(([Icon, title, value, note], i) => (

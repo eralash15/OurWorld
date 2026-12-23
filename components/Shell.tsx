@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type FormE
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MotionConfig, motion } from "framer-motion";
-import { Heart, Home, Settings, Smile } from "lucide-react";
+import { Heart, Home, Mail, Smile } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { applyLook, loadLook } from "../lib/look";
 import Incoming from "./Incoming";
@@ -68,7 +68,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <MissToast />
       <svg width="0" height="0" aria-hidden className="absolute"><clipPath id="s-clip" clipPathUnits="objectBoundingBox"><path d="M.5,.97 C.2,.78 .01,.56 .01,.32 C.01,.14 .14,.02 .29,.02 C.39,.02 .46,.08 .5,.16 C.54,.08 .61,.02 .71,.02 C.86,.02 .99,.14 .99,.32 C.99,.56 .8,.78 .5,.97 Z" /></clipPath></svg>
       <nav className="glass fixed z-20 inset-x-3 bottom-3 flex justify-around p-2 md:inset-y-4 md:left-4 md:right-auto md:w-48 md:flex-col md:justify-start md:gap-2">
-        {([["/", "Дом", Home], ["/miss", "Скучаю", Heart], ["/mood", "Настроение", Smile], ["/settings", "Настройки", Settings]] as const).map(([href, label, Icon]) => (
+        {([["/", "Дом", Home], ["/miss", "Скучаю", Heart], ["/mood", "Настроение", Smile], ["/letters", "Письма", Mail]] as const).map(([href, label, Icon]) => (
           <Link key={href} href={href} className={`relative flex flex-1 md:flex-none flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-1 py-2 text-xs md:text-sm ${path === href ? "active" : "muted"}`}>
             {path === href && <motion.span layoutId="pill" className="pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
             <Icon size={20} className="relative" /><span className="relative">{label}</span>
