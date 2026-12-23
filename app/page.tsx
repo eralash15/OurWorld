@@ -5,7 +5,7 @@ import { split } from "../lib/mood";
 import { Heart } from "lucide-react";
 import { animate, useReducedMotion } from "framer-motion";
 import { useWorld } from "../components/Shell";
-import { sb, KINDS, today } from "../lib/supabase";
+import { sb, today } from "../lib/supabase";
 
 function stats(start: string) {
   const [y, m, d] = start.split("-").map(Number);
@@ -28,7 +28,7 @@ export default function HomePage() {
   const load = useCallback(async () => {
     const [a, b] = await Promise.all([
       sb.from("mood_entries").select().eq("day", today()),
-      sb.from("love_signals").select().order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      sb.from("miss_you_messages").select().order("created_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
     setError(a.error?.message || b.error?.message || "");
     setMoods(a.data || []); setLast(b.data);
@@ -37,7 +37,7 @@ export default function HomePage() {
     load();
     const ch = sb.channel("home")
       .on("postgres_changes", { event: "*", schema: "public", table: "mood_entries" }, load)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "love_signals" }, load).subscribe();
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "miss_you_messages" }, load).subscribe();
     return () => { sb.removeChannel(ch); };
   }, [load]);
 
@@ -67,7 +67,7 @@ export default function HomePage() {
               <div key={p.id}><p className="text-4xl">{split(moods.find((x) => x.user_id === p.id)?.mood)[1]}</p><p>{p.name}</p></div>
             ))}
           </div>
-          <p className="muted text-sm">{last ? `Последний сигнал: ${KINDS[last.kind][2]} ${last.body || KINDS[last.kind][0]}` : "Сигналов ещё не было"}</p>
+          <p className="muted text-sm">{last ? `Последнее: ${last.content || "Скучаю"}` : "Здесь пока тихо…"}</p>
           <p role="alert">{error}</p>
         </section>
       </Link>
