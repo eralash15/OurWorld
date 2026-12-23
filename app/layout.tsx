@@ -6,18 +6,28 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Our Little World ♡",
   description: "Our little world",
-  robots: {
-    index: false,
-  },
-  manifest: "/manifest.json",
+  robots: { index: false },
+  manifest: "/OurWorld/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     title: "OurWorld",
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/icons/favicon.png",
-    apple: "/icons/apple-icon.png",
+    icon: [
+      {
+        url: "/OurWorld/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: "/OurWorld/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
   },
 };
 
@@ -28,11 +38,7 @@ export const viewport: Viewport = {
   themeColor: "#000000",
 };
 
-export default function Layout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru" suppressHydrationWarning>
       <body>
